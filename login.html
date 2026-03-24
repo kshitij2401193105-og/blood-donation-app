@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – BloodLink</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Login Page -->
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Logo & Title -->
+    <div class="auth-logo">
+      <div class="drop">🩸</div>
+      <h2>Welcome Back</h2>
+      <p>Login to your BloodLink account</p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" placeholder="you@example.com" required />
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter your password" required />
+    </div>
+
+    <!-- Error / Success Message -->
+    <div class="alert alert-error" id="errorMsg"></div>
+    <div class="alert alert-success" id="successMsg"></div>
+
+    <!-- Submit Button -->
+    <button class="btn btn-red" style="width:100%; margin-top:0.5rem;" id="loginBtn" onclick="handleLogin()">
+      Login →
+    </button>
+
+    <!-- Admin Login (hidden shortcut shown via URL param) -->
+    <div id="adminLoginSection" style="display:none; margin-top:1rem;">
+      <button class="btn btn-outline" style="width:100%;" onclick="handleAdminLogin()">
+        🛠 Login as Admin
+      </button>
+    </div>
+
+    <!-- Register Link -->
+    <p style="text-align:center; margin-top:1.2rem; font-size:0.92rem; color:var(--gray-600);">
+      Don't have an account?
+      <a href="register.html" style="font-weight:700;">Register here</a>
+    </p>
+
+    <p style="text-align:center; margin-top:0.5rem;">
+      <a href="index.html" style="font-size:0.85rem; color:var(--gray-600);">← Back to Home</a>
+    </p>
+
+  </div>
+</div>
+
+<!-- Firebase & Auth Scripts -->
+<script type="module">
+  import { login } from "./auth.js";
+
+  // Check URL for ?admin=true to show admin login button
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("admin") === "true") {
+    document.getElementById("adminLoginSection").style.display = "block";
+  }
+
+  // Show message helpers
+  function showError(msg) {
+    const el = document.getElementById("errorMsg");
+    el.textContent = msg;
+    el.classList.add("show");
+    document.getElementById("successMsg").classList.remove("show");
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById("successMsg");
+    el.textContent = msg;
+    el.classList.add("show");
+    document.getElementById("errorMsg").classList.remove("show");
+  }
+
+  // ── MAIN LOGIN ─────────────────────────────────────────────
+  window.handleLogin = async function () {
+    console.log('handleLogin called');
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const btn      = document.getElementById("loginBtn");
+
+    // Basic validation
+    if (!email || !password) {
+      showError("Please enter both email and password.");
+      return;
+    }
+
+    // Show loading state
+    btn.innerHTML = '<span class="spinner"></span>Logging in...';
+    btn.disabled = true;
+
+    // Call the login function from auth.js
+    const result = await login(email, password);
+
+    if (result.success) {
+      // Store user info in localStorage for dashboard use
+      localStorage.setItem("uid",   result.user.uid);
+      localStorage.setItem("name",  result.name);
+      localStorage.setItem("email", email);
+      localStorage.setItem("role",  result.role);
+
+      showSuccess("Login successful! Redirecting...");
+
+      // Redirect based on role
+      setTimeout(() => {
+        if (result.role === "donor") {
+          window.location.href = "donor-dashboard.html";
+        } else if (result.role === "receiver") {
+          window.location.href = "receiver-dashboard.html";
+        } else if (result.role === "admin") {
+          window.location.href = "admin-dashboard.html";
+        }
+      }, 1000);
+    } else {
+      // Show Firebase error message
+      showError(result.error || "Login failed. Please try again.");
+      btn.innerHTML = "Login →";
+      btn.disabled = false;
+    }
+  };
+
+  // ── ADMIN LOGIN ────────────────────────────────────────────
+  // Special login flow for admin (role="admin" in Firestore)
+  window.handleAdminLogin = async function () {
+    const email    = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      showError("Enter admin email and password.");
+      return;
+    }
+
+    const result = await login(email, password);
+    if (result.success && result.role === "admin") {
+      localStorage.setItem("uid",   result.user.uid);
+      localStorage.setItem("name",  result.name);
+      localStorage.setItem("email", email);
+      localStorage.setItem("role",  "admin");
+      window.location.href = "admin-dashboard.html";
+    } else {
+      showError("Not an admin account.");
+    }
+  };
+
+  // Allow pressing Enter key to submit
+  document.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") window.handleLogin();
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – BloodLink</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-tabs { margin-bottom: 1.5rem; }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 1.2rem;
+    }
+    .filter-bar select {
+      max-width: 200px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="drop-icon">🩸</span>
+    <span>BloodLink Admin</span>
+  </div>
+  <div class="navbar-right">
+    <span>🛠 Admin Panel</span>
+    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- Dashboard -->
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h2>🛠 Admin Panel</h2>
+      <p>Overview of all donors, receivers, and blood requests.</p>
+    </div>
+    <button class="btn btn-red btn-sm" onclick="refreshAll()">🔄 Refresh Data</button>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="summary-bar">
+    <div class="stat-card">
+      <div class="stat-num" id="totalDonors">—</div>
+      <div class="stat-label">Total Donors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="totalRequests">—</div>
+      <div class="stat-label">Total Requests</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="urgentRequests">—</div>
+      <div class="stat-label">Critical Cases</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="availDonors">—</div>
+      <div class="stat-label">Available Now</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs admin-tabs">
+    <button class="tab-btn active" onclick="switchTab('donors')">🩸 All Donors</button>
+    <button class="tab-btn"        onclick="switchTab('requests')">📋 All Requests</button>
+    <button class="tab-btn"        onclick="switchTab('hospitals')">🏥 Hospital Summary</button>
+  </div>
+
+  <!-- TAB: All Donors -->
+  <div class="tab-content active" id="tab-donors">
+    <div class="panel-full">
+      <h3>🩸 Registered Donors</h3>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="form-group" style="margin:0;">
+          <label>Filter by Blood Group</label>
+          <select id="filterBlood" onchange="filterDonors()">
+            <option value="">All Groups</option>
+            <option>A+</option><option>A-</option>
+            <option>B+</option><option>B-</option>
+            <option>AB+</option><option>AB-</option>
+            <option>O+</option><option>O-</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>Filter by Location</label>
+          <select id="filterLoc" onchange="filterDonors()">
+            <option value="">All Locations</option>
+            <option>Vasai</option>
+            <option>Virar</option>
+            <option>Nalasopara</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="donorTableWrap">
+        <p style="color:var(--gray-600);">Loading donors...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: All Requests -->
+  <div class="tab-content" id="tab-requests">
+    <div class="panel-full">
+      <h3>📋 All Blood Requests</h3>
+
+      <!-- Filter by Urgency -->
+      <div class="filter-bar">
+        <div class="form-group" style="margin:0;">
+          <label>Filter by Urgency</label>
+          <select id="filterUrgency" onchange="filterRequests()">
+            <option value="">All</option>
+            <option>Critical</option>
+            <option>High</option>
+            <option>Normal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" id="requestTableWrap">
+        <p style="color:var(--gray-600);">Loading requests...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Hospital Summary -->
+  <div class="tab-content" id="tab-hospitals">
+    <div class="panel-full">
+      <h3>🏥 Hospital Summary</h3>
+      <div id="hospitalSummary" style="display:grid; gap:1rem; grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); margin-top:1rem;">
+        <p style="color:var(--gray-600);">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  BloodLink Admin &copy; 2024
+</footer>
+
+<!-- Firebase Scripts -->
+<script type="module">
+  import { auth }               from "./firebase-config.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { logout }             from "./auth.js";
+  import { getAllDonors, getAllRequests } from "./database.js";
+
+  let allDonors   = [];
+  let allRequests = [];
+
+  // ── AUTH CHECK ──────────────────────────────────────────────
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+    const role = localStorage.getItem("role");
+    if (role !== "admin") {
+      // Redirect non-admins
+      alert("Access denied. Admin only.");
+      window.location.href = "login.html";
+    }
+    loadAll();
+  });
+
+  // ── LOAD ALL DATA ────────────────────────────────────────────
+  async function loadAll() {
+    await Promise.all([loadDonors(), loadRequests()]);
+    buildHospitalSummary();
+  }
+
+  window.refreshAll = loadAll;
+
+  // ── LOAD DONORS ──────────────────────────────────────────────
+  async function loadDonors() {
+    const result = await getAllDonors();
+    if (!result.success) return;
+    allDonors = result.data;
+
+    // Update stats
+    document.getElementById("totalDonors").textContent  = allDonors.length;
+    document.getElementById("availDonors").textContent  = allDonors.filter(d => d.available).length;
+
+    renderDonorTable(allDonors);
+  }
+
+  function renderDonorTable(donors) {
+    const wrap = document.getElementById("donorTableWrap");
+    if (donors.length === 0) {
+      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">🩸</div><p>No donors registered yet.</p></div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Blood Group</th>
+            <th>Age</th>
+            <th>Phone</th>
+            <th>Location</th>
+            <th>Hospital</th>
+            <th>Available</th>
+            <th>Platelet</th>
+            <th>Last Donation</th>
+          </tr>
+        </thead>
+        <tbody id="donorTBody"></tbody>
+      </table>`;
+
+    const tbody = document.getElementById("donorTBody");
+    donors.forEach(d => {
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>${d.name || "—"}</strong></td>
+          <td><span class="blood-badge" style="width:auto;border-radius:6px;padding:2px 8px;font-size:0.8rem;">${d.bloodGroup || "—"}</span></td>
+          <td>${d.age || "—"}</td>
+          <td>${d.phone || "—"}</td>
+          <td>${d.location || "—"}</td>
+          <td>${d.assignedHospital || "—"}</td>
+          <td>
+            <span class="avail-dot ${d.available ? "yes" : "no"}"></span>
+            ${d.available ? "Yes" : "No"}
+          </td>
+          <td>${d.platelet ? "✅" : "—"}</td>
+          <td>${d.lastDonation || "—"}</td>
+        </tr>`;
+    });
+  }
+
+  // Filter donors by blood group and/or location
+  window.filterDonors = function () {
+    const blood = document.getElementById("filterBlood").value;
+    const loc   = document.getElementById("filterLoc").value;
+    let filtered = allDonors;
+    if (blood) filtered = filtered.filter(d => d.bloodGroup === blood);
+    if (loc)   filtered = filtered.filter(d => d.location === loc);
+    renderDonorTable(filtered);
+  };
+
+  // ── LOAD REQUESTS ─────────────────────────────────────────────
+  async function loadRequests() {
+    const result = await getAllRequests();
+    if (!result.success) return;
+    allRequests = result.data;
+
+    // Update stats
+    document.getElementById("totalRequests").textContent  = allRequests.length;
+    document.getElementById("urgentRequests").textContent = allRequests.filter(r => r.urgency === "Critical").length;
+
+    renderRequestTable(allRequests);
+  }
+
+  function renderRequestTable(requests) {
+    const wrap = document.getElementById("requestTableWrap");
+    if (requests.length === 0) {
+      wrap.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>No requests submitted yet.</p></div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Patient Name</th>
+            <th>Blood Needed</th>
+            <th>Urgency</th>
+            <th>Location</th>
+            <th>Hospital</th>
+            <th>Units</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="reqTBody"></tbody>
+      </table>`;
+
+    const tbody = document.getElementById("reqTBody");
+    requests.forEach(r => {
+      const urgencyClass = r.urgency === "Critical" ? "critical" : r.urgency === "High" ? "high" : "normal";
+      const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—";
+      tbody.innerHTML += `
+        <tr style="${r.urgency === "Critical" ? "background:#fff5f5;" : ""}">
+          <td><strong>${r.urgency === "Critical" ? "🚨 " : ""}${r.name || "—"}</strong></td>
+          <td><span class="blood-badge" style="width:auto;border-radius:6px;padding:2px 8px;font-size:0.8rem;">${r.bloodGroupNeeded || "—"}</span></td>
+          <td><span class="urgency-badge ${urgencyClass}">${r.urgency || "Normal"}</span></td>
+          <td>${r.location || "—"}</td>
+          <td>${r.assignedHospital || "—"}</td>
+          <td>${r.units || "1"}</td>
+          <td>${r.status || "Pending"}</td>
+          <td>${dateStr}</td>
+        </tr>`;
+    });
+  }
+
+  // Filter requests by urgency
+  window.filterRequests = function () {
+    const urgency = document.getElementById("filterUrgency").value;
+    const filtered = urgency ? allRequests.filter(r => r.urgency === urgency) : allRequests;
+    renderRequestTable(filtered);
+  };
+
+  // ── HOSPITAL SUMMARY ─────────────────────────────────────────
+  function buildHospitalSummary() {
+    const hospitals = {
+      "Platinum Hospital":       { donors: 0, requests: 0, location: "Vasai" },
+      "Sanjeevani Hospital":     { donors: 0, requests: 0, location: "Virar" },
+      "Riddhi Vinayak Hospital": { donors: 0, requests: 0, location: "Nalasopara" }
+    };
+
+    allDonors.forEach(d => {
+      if (hospitals[d.assignedHospital]) hospitals[d.assignedHospital].donors++;
+    });
+    allRequests.forEach(r => {
+      if (hospitals[r.assignedHospital]) hospitals[r.assignedHospital].requests++;
+    });
+
+    const container = document.getElementById("hospitalSummary");
+    container.innerHTML = "";
+
+    Object.entries(hospitals).forEach(([name, data]) => {
+      container.innerHTML += `
+        <div class="card">
+          <span class="card-icon">🏥</span>
+          <h3>${name}</h3>
+          <p>📍 <strong>${data.location}</strong></p>
+          <p style="margin-top:0.5rem;">
+            🩸 Donors: <strong>${data.donors}</strong><br/>
+            📋 Requests: <strong>${data.requests}</strong>
+          </p>
+        </div>`;
+    });
+  }
+
+  // ── TAB SWITCHING ────────────────────────────────────────────
+  window.switchTab = function (name) {
+    document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+      btn.classList.toggle("active", ["donors","requests","hospitals"][i] === name);
+    });
+    document.querySelectorAll(".tab-content").forEach(tc => tc.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+  };
+
+  // ── LOGOUT ───────────────────────────────────────────────────
+  window.handleLogout = function () { logout(); };
+</script>
+
+</body>
+</html>

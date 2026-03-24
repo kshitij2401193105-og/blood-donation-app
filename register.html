@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – BloodLink</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <div class="drop">🩸</div>
+      <h2>Create Account</h2>
+      <p>Join BloodLink and make a difference</p>
+    </div>
+
+    <!-- Step 1: Role Selection -->
+    <div id="step1">
+      <div class="form-group">
+        <label>I want to register as:</label>
+        <div class="role-selector">
+          <button class="role-btn" id="donorBtn" onclick="selectRole('donor')">
+            <span class="role-icon">🩸</span>
+            <span>Blood Donor</span>
+          </button>
+          <button class="role-btn" id="receiverBtn" onclick="selectRole('receiver')">
+            <span class="role-icon">🏥</span>
+            <span>Blood Receiver</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" placeholder="Your full name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regEmail">Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Minimum 6 characters" required />
+      </div>
+
+      <div class="form-group">
+        <label for="regConfirm">Confirm Password</label>
+        <input type="password" id="regConfirm" placeholder="Re-enter password" required />
+      </div>
+
+      <!-- Alert box -->
+      <div class="alert alert-error"   id="regError"></div>
+      <div class="alert alert-success" id="regSuccess"></div>
+
+      <!-- Submit -->
+      <button class="btn btn-red" style="width:100%; margin-top:0.5rem;" id="regBtn" onclick="handleRegister()">
+        Create Account →
+      </button>
+
+      <!-- Login Link -->
+      <p style="text-align:center; margin-top:1.2rem; font-size:0.92rem; color:var(--gray-600);">
+        Already have an account?
+        <a href="login.html" style="font-weight:700;">Login here</a>
+      </p>
+      <p style="text-align:center; margin-top:0.4rem;">
+        <a href="index.html" style="font-size:0.85rem; color:var(--gray-600);">← Back to Home</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase & Auth Scripts -->
+<script type="module">
+  import { signUp } from "./auth.js";
+
+  // Track selected role (defaults to "donor")
+  let selectedRole = "";
+
+  // Check if URL has a pre-selected role (?role=donor)
+  const params = new URLSearchParams(window.location.search);
+  const preRole = params.get("role");
+  if (preRole) {
+    selectRole(preRole);
+  }
+
+  // ── ROLE SELECTION ──────────────────────────────────────────
+  window.selectRole = function (role) {
+    console.log('selectRole called with:', role);
+    selectedRole = role;
+    // Update button styles
+    document.getElementById("donorBtn").classList.toggle("active", role === "donor");
+    document.getElementById("receiverBtn").classList.toggle("active", role === "receiver");
+  };
+
+  // ── SHOW MESSAGES ───────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById("regError");
+    el.textContent = msg;
+    el.classList.add("show");
+    document.getElementById("regSuccess").classList.remove("show");
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById("regSuccess");
+    el.textContent = msg;
+    el.classList.add("show");
+    document.getElementById("regError").classList.remove("show");
+  }
+
+  // ── REGISTER HANDLER ────────────────────────────────────────
+  window.handleRegister = async function () {
+    console.log('handleRegister called');
+    const name     = document.getElementById("regName").value.trim();
+    const email    = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const confirm  = document.getElementById("regConfirm").value;
+    const btn      = document.getElementById("regBtn");
+
+    // Validate all fields
+    if (!selectedRole) {
+      showError("Please select a role: Donor or Receiver.");
+      return;
+    }
+    if (!name) {
+      showError("Please enter your full name.");
+      return;
+    }
+    if (!email) {
+      showError("Please enter your email address.");
+      return;
+    }
+    if (password.length < 6) {
+      showError("Password must be at least 6 characters.");
+      return;
+    }
+    if (password !== confirm) {
+      showError("Passwords do not match.");
+      return;
+    }
+
+    // Show loading
+    btn.innerHTML = '<span class="spinner"></span>Creating account...';
+    btn.disabled = true;
+
+    // Call signUp from auth.js
+    const result = await signUp(email, password, selectedRole, name);
+
+    if (result.success) {
+      // Save to localStorage
+      localStorage.setItem("uid",   result.user.uid);
+      localStorage.setItem("name",  name);
+      localStorage.setItem("email", email);
+      localStorage.setItem("role",  selectedRole);
+
+      showSuccess("Account created! Redirecting to dashboard...");
+
+      // Redirect after short delay
+      setTimeout(() => {
+        if (selectedRole === "donor") {
+          window.location.href = "donor-dashboard.html";
+        } else {
+          window.location.href = "receiver-dashboard.html";
+        }
+      }, 1200);
+    } else {
+      showError(result.error || "Registration failed. Please try again.");
+      btn.innerHTML = "Create Account →";
+      btn.disabled = false;
+    }
+  };
+
+  // Allow Enter key to submit
+  document.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") window.handleRegister();
+  });
+</script>
+
+</body>
+</html>

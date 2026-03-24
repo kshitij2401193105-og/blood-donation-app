@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloodLink – Blood Donation & Hospital Allocation</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Stat numbers on landing page */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      padding: 2.5rem 2rem;
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .stat-item { text-align: center; }
+    .stat-item .num {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--red);
+      display: block;
+    }
+    .stat-item .lbl {
+      font-size: 0.88rem;
+      color: var(--gray-600);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    /* How it works */
+    .how-section {
+      background: var(--gray-100);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .how-section h2 { font-size: 1.8rem; color: var(--red); margin-bottom: 0.5rem; }
+    .how-section > p { color: var(--gray-600); margin-bottom: 2rem; }
+    .steps {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .step {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 1.6rem 1.4rem;
+      width: 200px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .step-num {
+      background: var(--red);
+      color: white;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin: 0 auto 0.8rem;
+      font-size: 1rem;
+    }
+    .step .icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+    .step h4 { font-size: 0.97rem; font-weight: 700; color: var(--gray-800); }
+    .step p { font-size: 0.83rem; color: var(--gray-600); margin-top: 4px; }
+    /* Emergency notice */
+    .emergency-banner {
+      background: var(--red);
+      color: white;
+      text-align: center;
+      padding: 14px 2rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+    .emergency-banner span { margin: 0 10px; opacity: 0.7; }
+  </style>
+</head>
+<body>
+
+<!-- Emergency Notice -->
+<div class="emergency-banner">
+  🚨 Emergency Blood Needed? &nbsp;<span>|</span>&nbsp; Register now and save lives &nbsp;<span>|</span>&nbsp; Available 24/7
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="drop-icon">🩸</span>
+    <span>BloodLink</span>
+  </div>
+  <div class="navbar-right">
+    <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+    <a href="register.html" class="btn btn-primary btn-sm">Sign Up</a>
+  </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+  <h1>💉 Donate Blood.<br>Save a Life Today.</h1>
+  <p>Connect donors and receivers instantly. Get matched with the right hospital in your area — Vasai, Virar, or Nalasopara.</p>
+  <div class="hero-btns">
+    <a href="register.html?role=donor" class="btn btn-primary">🩸 Become a Donor</a>
+    <a href="register.html?role=receiver" class="btn btn-secondary">🏥 Request Blood</a>
+  </div>
+</section>
+
+<!-- Stats Row -->
+<div class="stats-row">
+  <div class="stat-item">
+    <span class="num">3</span>
+    <span class="lbl">Partner Hospitals</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">8+</span>
+    <span class="lbl">Blood Groups Covered</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">24/7</span>
+    <span class="lbl">Emergency Support</span>
+  </div>
+  <div class="stat-item">
+    <span class="num">3</span>
+    <span class="lbl">Locations Served</span>
+  </div>
+</div>
+
+<!-- Feature Cards -->
+<section class="cards-section">
+  <div class="card">
+    <span class="card-icon">🩸</span>
+    <h3>Easy Registration</h3>
+    <p>Sign up in minutes as a donor or blood receiver. Secure and confidential.</p>
+  </div>
+  <div class="card">
+    <span class="card-icon">🏥</span>
+    <h3>Hospital Allocation</h3>
+    <p>Auto-assigned to the nearest partner hospital based on your location.</p>
+  </div>
+  <div class="card">
+    <span class="card-icon">🔗</span>
+    <h3>Smart Matching</h3>
+    <p>Instantly matched with compatible donors by blood group.</p>
+  </div>
+  <div class="card">
+    <span class="card-icon">🚨</span>
+    <h3>Emergency Requests</h3>
+    <p>Mark requests as critical — they get highlighted for immediate attention.</p>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-section">
+  <h2>How It Works</h2>
+  <p>Three simple steps to save a life.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <span class="icon">📝</span>
+      <h4>Register</h4>
+      <p>Create an account as Donor or Receiver.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <span class="icon">🔍</span>
+      <h4>Match</h4>
+      <p>System finds compatible donors by blood group.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <span class="icon">🏥</span>
+      <h4>Hospital</h4>
+      <p>Get assigned to your nearest partner hospital.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <span class="icon">❤️</span>
+      <h4>Save Lives</h4>
+      <p>Donor and receiver connect — a life is saved!</p>
+    </div>
+  </div>
+</section>
+
+<!-- Hospitals -->
+<section class="cards-section" style="padding-top:2rem;">
+  <div class="card">
+    <span class="card-icon">🏥</span>
+    <h3>Platinum Hospital</h3>
+    <p>Serving the <strong>Vasai</strong> area. Equipped with advanced blood bank facilities.</p>
+  </div>
+  <div class="card">
+    <span class="card-icon">🏥</span>
+    <h3>Sanjeevani Hospital</h3>
+    <p>Serving the <strong>Virar</strong> area. 24/7 emergency blood support available.</p>
+  </div>
+  <div class="card">
+    <span class="card-icon">🏥</span>
+    <h3>Riddhi Vinayak Hospital</h3>
+    <p>Serving the <strong>Nalasopara</strong> area. Full-service blood donation center.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  Made with <span>❤️</span> for the community | BloodLink 2024 | Vasai · Virar · Nalasopara
+</footer>
+
+</body>
+</html>

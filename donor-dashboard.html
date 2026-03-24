@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor Dashboard – BloodLink</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="drop-icon">🩸</span>
+    <span>BloodLink</span>
+  </div>
+  <div class="navbar-right">
+    <span id="navName">Loading...</span>
+    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- Main Dashboard -->
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h2>🩸 Donor Dashboard</h2>
+      <p id="welcomeMsg">Welcome back!</p>
+    </div>
+    <div id="hospitalBadge" class="hospital-badge">
+      <div class="hospital-icon">🏥</div>
+      <h4>Your Assigned Hospital</h4>
+      <div class="hospital-name" id="hospitalName">—</div>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-num" id="statDonations">—</div>
+      <div class="stat-label">Donations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statBlood">—</div>
+      <div class="stat-label">Blood Group</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statAvail">—</div>
+      <div class="stat-label">Status</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statLocation">—</div>
+      <div class="stat-label">Location</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('profile')">📋 My Profile</button>
+    <button class="tab-btn" onclick="switchTab('history')">📜 Donation History</button>
+    <button class="tab-btn" onclick="switchTab('matching')">🔗 Receiver Requests</button>
+  </div>
+
+  <!-- TAB: Profile Form -->
+  <div class="tab-content active" id="tab-profile">
+    <div class="panel-full">
+      <h3>📋 Update Donor Profile</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="donorName">Full Name</label>
+          <input type="text" id="donorName" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label for="donorAge">Age</label>
+          <input type="number" id="donorAge" placeholder="18–65" min="18" max="65" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="donorPhone">Phone Number</label>
+          <input type="tel" id="donorPhone" placeholder="10-digit mobile number" />
+        </div>
+        <div class="form-group">
+          <label for="donorBlood">Blood Group</label>
+          <select id="donorBlood">
+            <option value="">-- Select --</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="donorLocation">Location</label>
+          <select id="donorLocation">
+            <option value="">-- Select Location --</option>
+            <option value="Vasai">Vasai</option>
+            <option value="Virar">Virar</option>
+            <option value="Nalasopara">Nalasopara</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="donorLastDate">Last Donation Date</label>
+          <input type="date" id="donorLastDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="donorAvail">Availability</label>
+          <select id="donorAvail">
+            <option value="true">✅ Available to Donate</option>
+            <option value="false">❌ Not Available</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end; padding-bottom:2px;">
+          <div class="checkbox-group">
+            <input type="checkbox" id="platelet" />
+            <label for="platelet">🩺 Available for Platelet Donation</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div class="alert alert-error"   id="profileError"></div>
+      <div class="alert alert-success" id="profileSuccess"></div>
+
+      <button class="btn btn-red" id="saveProfileBtn" onclick="saveProfile()">
+        💾 Save Profile
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB: Donation History -->
+  <div class="tab-content" id="tab-history">
+    <div class="panel-full">
+      <h3>📜 Donation History</h3>
+      <div id="historyContent">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Matching Receivers -->
+  <div class="tab-content" id="tab-matching">
+    <div class="panel-full">
+      <h3>🔗 Matching Blood Requests</h3>
+      <p style="color:var(--gray-600); font-size:0.9rem; margin-bottom:1rem;">
+        These receivers need blood matching your blood group.
+      </p>
+      <div id="matchingContent">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <p>Save your profile first to see matching requests.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  BloodLink &copy; 2024 | Vasai · Virar · Nalasopara
+</footer>
+
+<!-- Firebase Scripts -->
+<script type="module">
+  import { auth }                           from "../backend/firebase-config.js";
+  import { onAuthStateChanged }             from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { logout }                         from "./auth.js";
+  import { saveDonorProfile, getDonorProfile, getHospital } from "./database.js";
+  import { db }                             from "./firebase-config.js";
+  import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  let currentUID = null;
+
+  // ── AUTH CHECK ──────────────────────────────────────────────
+  // Redirect to login if user is not logged in or is not a donor
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+    currentUID = user.uid;
+
+    const role = localStorage.getItem("role");
+    if (role !== "donor") {
+      window.location.href = "login.html";
+      return;
+    }
+
+    // Set welcome message
+    const name = localStorage.getItem("name") || "Donor";
+    document.getElementById("navName").textContent = name;
+    document.getElementById("welcomeMsg").textContent = `Welcome, ${name}! Keep saving lives. ❤️`;
+
+    // Load existing donor profile
+    loadProfile();
+  });
+
+  // ── LOAD PROFILE ────────────────────────────────────────────
+  async function loadProfile() {
+    const result = await getDonorProfile(currentUID);
+    if (result.success) {
+      const d = result.data;
+      // Fill form fields with existing data
+      document.getElementById("donorName").value     = d.name     || "";
+      document.getElementById("donorAge").value      = d.age      || "";
+      document.getElementById("donorPhone").value    = d.phone    || "";
+      document.getElementById("donorBlood").value    = d.bloodGroup  || "";
+      document.getElementById("donorLocation").value = d.location    || "";
+      document.getElementById("donorLastDate").value = d.lastDonation || "";
+      document.getElementById("donorAvail").value    = String(d.available ?? true);
+      document.getElementById("platelet").checked    = d.platelet   || false;
+
+      // Update stats bar
+      document.getElementById("statBlood").textContent    = d.bloodGroup  || "—";
+      document.getElementById("statAvail").textContent    = d.available ? "✅" : "❌";
+      document.getElementById("statLocation").textContent = d.location || "—";
+      document.getElementById("statDonations").textContent = d.donationCount || "0";
+
+      // Show hospital badge
+      if (d.assignedHospital) {
+        showHospital(d.assignedHospital);
+      }
+
+      // Load matching receivers
+      if (d.bloodGroup) {
+        loadMatchingRequests(d.bloodGroup);
+      }
+
+      // Load history
+      loadHistory(d);
+    }
+  }
+
+  // ── SHOW HOSPITAL ────────────────────────────────────────────
+  function showHospital(name) {
+    const badge = document.getElementById("hospitalBadge");
+    document.getElementById("hospitalName").textContent = name;
+    badge.classList.add("show");
+  }
+
+  // ── SAVE PROFILE ────────────────────────────────────────────
+  window.saveProfile = async function () {
+    console.log('saveProfile called');
+    const name     = document.getElementById("donorName").value.trim();
+    const age      = document.getElementById("donorAge").value;
+    const phone    = document.getElementById("donorPhone").value.trim();
+    const blood    = document.getElementById("donorBlood").value;
+    const location = document.getElementById("donorLocation").value;
+    const lastDate = document.getElementById("donorLastDate").value;
+    const avail    = document.getElementById("donorAvail").value === "true";
+    const platelet = document.getElementById("platelet").checked;
+    const btn      = document.getElementById("saveProfileBtn");
+
+    // Validate required fields
+    if (!name || !age || !blood || !location) {
+      const el = document.getElementById("profileError");
+      el.textContent = "Please fill in Name, Age, Blood Group, and Location.";
+      el.classList.add("show");
+      return;
+    }
+
+    btn.innerHTML = '<span class="spinner"></span>Saving...';
+    btn.disabled = true;
+
+    // Save to Firestore
+    const result = await saveDonorProfile(currentUID, {
+      name, age, phone,
+      bloodGroup: blood,
+      location,
+      lastDonation: lastDate,
+      available: avail,
+      platelet,
+      donationCount: 0
+    });
+
+    console.log('saveDonorProfile result:', result);
+
+    if (result.success) {
+      const el = document.getElementById("profileSuccess");
+      el.textContent = `✅ Profile saved! Assigned to: ${result.hospital}`;
+      el.classList.add("show");
+      document.getElementById("profileError").classList.remove("show");
+      showHospital(result.hospital);
+
+      // Update stats
+      document.getElementById("statBlood").textContent    = blood;
+      document.getElementById("statAvail").textContent    = avail ? "✅" : "❌";
+      document.getElementById("statLocation").textContent = location;
+
+      loadMatchingRequests(blood);
+    } else {
+      const el = document.getElementById("profileError");
+      el.textContent = result.error;
+      el.classList.add("show");
+    }
+
+    btn.innerHTML = "💾 Save Profile";
+    btn.disabled = false;
+  };
+
+  // ── LOAD MATCHING REQUESTS ───────────────────────────────────
+  // Find receivers whose blood group matches this donor's blood group
+  async function loadMatchingRequests(bloodGroup) {
+    const container = document.getElementById("matchingContent");
+    container.innerHTML = "<p style='color:var(--gray-600);font-size:0.9rem;'>Loading...</p>";
+
+    try {
+      const q = query(
+        collection(db, "requests"),
+        where("bloodGroupNeeded", "==", bloodGroup)
+      );
+      const snapshot = await getDocs(q);
+      const requests = [];
+      snapshot.forEach(doc => requests.push({ id: doc.id, ...doc.data() }));
+
+      if (requests.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">✅</div>
+            <p>No pending requests for blood group ${bloodGroup}.</p>
+          </div>`;
+        return;
+      }
+
+      // Sort urgent ones first
+      requests.sort((a, b) => {
+        const urgencyOrder = { "Critical": 0, "High": 1, "Normal": 2 };
+        return (urgencyOrder[a.urgency] ?? 3) - (urgencyOrder[b.urgency] ?? 3);
+      });
+
+      container.innerHTML = '<div class="requests-list" id="requestsList"></div>';
+      const list = document.getElementById("requestsList");
+
+      requests.forEach(r => {
+        const isUrgent = r.urgency === "Critical";
+        const urgencyClass = r.urgency === "Critical" ? "critical" : r.urgency === "High" ? "high" : "normal";
+        const dateStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : "—";
+
+        list.innerHTML += `
+          <div class="request-item ${isUrgent ? "urgent" : ""}">
+            <div class="req-header">
+              <span class="req-name">
+                ${isUrgent ? "🚨 " : ""}${r.name || "Anonymous"}
+              </span>
+              <span class="urgency-badge ${urgencyClass}">${r.urgency || "Normal"}</span>
+            </div>
+            <div class="req-detail">
+              🩸 Needs: <strong>${r.bloodGroupNeeded}</strong> &nbsp;|&nbsp;
+              📍 ${r.location || "—"} &nbsp;|&nbsp;
+              🏥 ${r.assignedHospital || "—"} &nbsp;|&nbsp;
+              📅 ${dateStr}
+            </div>
+          </div>`;
+      });
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-error show">${err.message}</div>`;
+    }
+  }
+
+  // ── LOAD DONATION HISTORY ────────────────────────────────────
+  function loadHistory(donorData) {
+    const container = document.getElementById("historyContent");
+    if (donorData.lastDonation) {
+      container.innerHTML = `
+        <div class="donor-item">
+          <div class="blood-badge">${donorData.bloodGroup || "?"}</div>
+          <div class="donor-info">
+            <strong>Blood Donation</strong>
+            <span>📅 ${donorData.lastDonation} &nbsp;|&nbsp; 📍 ${donorData.location || "—"} &nbsp;|&nbsp; 🏥 ${donorData.assignedHospital || "—"}</span>
+          </div>
+        </div>`;
+    } else {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <p>No donation history yet. Update your profile with your last donation date.</p>
+        </div>`;
+    }
+  }
+
+  // ── TAB SWITCHING ────────────────────────────────────────────
+  window.switchTab = function (name) {
+    console.log('switchTab called with:', name);
+    document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+      btn.classList.toggle("active", ["profile","history","matching"][i] === name);
+    });
+    document.querySelectorAll(".tab-content").forEach(tc => {
+      tc.classList.remove("active");
+    });
+    document.getElementById("tab-" + name).classList.add("active");
+  };
+
+  // ── LOGOUT ───────────────────────────────────────────────────
+  window.handleLogout = function () {
+    logout();
+  };
+</script>
+
+</body>
+</html>
