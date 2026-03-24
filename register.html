@@ -78,8 +78,6 @@
 
 <!-- Firebase & Auth Scripts -->
 <script type="module">
-  import { signUp } from "./auth.js";
-
   // Track selected role (defaults to "donor")
   let selectedRole = "";
 
@@ -149,28 +147,37 @@
     btn.innerHTML = '<span class="spinner"></span>Creating account...';
     btn.disabled = true;
 
-    // Call signUp from auth.js
-    const result = await signUp(email, password, selectedRole, name);
+    try {
+      // Import signUp dynamically
+      const { signUp } = await import("./auth.js");
 
-    if (result.success) {
-      // Save to localStorage
-      localStorage.setItem("uid",   result.user.uid);
-      localStorage.setItem("name",  name);
-      localStorage.setItem("email", email);
-      localStorage.setItem("role",  selectedRole);
+      // Call signUp from auth.js
+      const result = await signUp(email, password, selectedRole, name);
 
-      showSuccess("Account created! Redirecting to dashboard...");
+      if (result.success) {
+        // Save to localStorage
+        localStorage.setItem("uid",   result.user.uid);
+        localStorage.setItem("name",  name);
+        localStorage.setItem("email", email);
+        localStorage.setItem("role",  selectedRole);
 
-      // Redirect after short delay
-      setTimeout(() => {
-        if (selectedRole === "donor") {
-          window.location.href = "donor-dashboard.html";
-        } else {
-          window.location.href = "receiver-dashboard.html";
-        }
-      }, 1200);
-    } else {
-      showError(result.error || "Registration failed. Please try again.");
+        showSuccess("Account created! Redirecting to dashboard...");
+
+        // Redirect after short delay
+        setTimeout(() => {
+          if (selectedRole === "donor") {
+            window.location.href = "donor-dashboard.html";
+          } else {
+            window.location.href = "receiver-dashboard.html";
+          }
+        }, 1200);
+      } else {
+        showError(result.error || "Registration failed. Please try again.");
+        btn.innerHTML = "Create Account →";
+        btn.disabled = false;
+      }
+    } catch (error) {
+      showError("An error occurred. Please check your connection and try again.");
       btn.innerHTML = "Create Account →";
       btn.disabled = false;
     }

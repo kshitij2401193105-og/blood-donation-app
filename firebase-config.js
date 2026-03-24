@@ -1,29 +1,25 @@
-// Import the functions you need from the SDKs you need
+// ============================================================
+// FILE: firebase-config.js
+// PURPOSE: Firebase configuration and initialization
+// ============================================================
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-// Your web app's Firebase configuration
+// Your Firebase configuration (replace with your actual config from Firebase Console)
 const firebaseConfig = {
-  apiKey: "AIzaSyD_Y-cNe9veuBIJtq9TK8-X0TOqfg2764w",
-  authDomain: "blood-donation-1edb2.firebaseapp.com",
-  projectId: "blood-donation-1edb2",
-  storageBucket: "blood-donation-1edb2.firebasestorage.app",
-  messagingSenderId: "757710392656",
-  appId: "1:757710392656:web:cecd728ab1c06753a8f055",
-  measurementId: "G-ZB2472Y4G2"
+  apiKey: "your-api-key-here",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "your-app-id"
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
 
-// Initialize Firebase Authentication
-const auth = getAuth(app);
-
-// Initialize Firestore Database
-const db = getFirestore(app);
-
-// Export so other files can use auth and db
-export { auth, db };
+// Initialize Firebase services
+export const auth = getAuth(app);
+export const db = getFirestore(app);
